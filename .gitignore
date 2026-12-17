@@ -3,3 +3,10 @@ __pycache__/
 .pytest_cache/
 tmp_exec/
 .manifest-guard/
+
+.venv/
+out/
+raw/
+data/
+.env
+*.local.*

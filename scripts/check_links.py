@@ -15,7 +15,7 @@ def main() -> int:
     bad = []
     checked = 0
     for path in sorted(ROOT.rglob("*.md")):
-        if ".git" in path.parts:
+        if {".git", ".venv", "__pycache__"}.intersection(path.relative_to(ROOT).parts):
             continue
         text = path.read_text(encoding="utf-8")
         for m in LINK.finditer(text):
