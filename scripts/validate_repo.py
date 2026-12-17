@@ -10,6 +10,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 REQUIRED = [
+    "AGENTS.md",
+    "START_HERE.md",
+    "scripts/start.py",
+    "scripts/summary.py",
+    "examples/sample.csv",
+    "tests/test_start.py",
+    "scripts/check_links.py",
     "README.md",
     "CHANGELOG.md",
     "ssot/01-投放分析-SSOT.md",
@@ -49,17 +56,15 @@ def main() -> int:
         if not (ROOT / rel).is_file():
             errors.append(f"缺失必需文件：{rel}")
 
-    md_files = [p for p in ROOT.rglob("*.md") if ".git" not in p.parts]
+    md_files = [p for p in ROOT.rglob("*.md") if not {".git", ".venv", "__pycache__"}.intersection(p.relative_to(ROOT).parts)]
     for path in sorted(md_files):
         text = path.read_text(encoding="utf-8")
         if not text.strip():
             errors.append(f"空文件：{path.relative_to(ROOT)}")
             continue
         for kind, pat in SECRET_PATTERNS.items():
-            for m in pat.finditer(text):
-                hit = m.group(0)
-                # 允许占位符包裹（不会命中，因为占位符用 <>）
-                errors.append(f"{path.relative_to(ROOT)} 命中敏感模式 {kind}: {hit[:24]}")
+            if pat.search(text):
+                errors.append(f"{path.relative_to(ROOT)} 命中敏感模式 {kind}")
 
     # 标题不得为空；一级标题应存在
     for rel in REQUIRED:
